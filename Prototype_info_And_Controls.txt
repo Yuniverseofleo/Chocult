@@ -1,0 +1,68 @@
+FarmPrototype development handoff — Milestones 1–8
+
+Project: Chocult 2.0, using the existing FarmPrototype scene and systems.
+
+Scope and preservation
+- Work was kept within FarmPrototype.
+- Legacy Game scene and scripts were left untouched.
+- Existing currency and inventory managers remain authoritative; duplicate owners were not introduced.
+- No Milestone 9 work, workers-as-gameplay-model implementation, or unrelated feature work was started.
+
+Milestone 4 — Processing and Kib-an
+- Added configurable Cacao Beans → Ground Cacao batches, with duration, reserved output capacity, and one-time collection.
+- Added manual bowl rotation and automatic Ground Cacao → Tablea processing through the same progress and output flow. Manual rotation uses A/D or Left/Right Arrow.
+- Defaults were 1 Ground Cacao → 1 Tablea, about 12 seconds manually and 60 seconds automatically.
+- Added Kib-an encounters checked every 600 seconds, with a configurable 20% default chance. Kib-an steals one available item and reserves capacity for its possible return.
+- Added three-round item recovery: scores of 2 or 3 return the item; lower scores lose it.
+- Added processing, bowl, and encounter controls to the existing debug UI.
+- Added atomic remove-and-reserve support to InventoryManager.
+
+Milestone 5 — Honesty Store
+- Added a store interface for choosing how many units of each product to sell; it does not automatically sell all inventory.
+- Sales deduct the chosen quantities and add proceeds to an uncollected store balance.
+- The player can collect that balance once into CurrencyManager.
+- Added configurable product prices and checks against overselling, negative quantities, duplicate sales, and duplicate collection.
+- Integrated the placeholder store UI into FarmPrototype.
+
+Milestones 6–7 — Progression, workers, and world integration
+- Added progression upgrades and worker management to FarmPrototype, connected to the existing economy and inventory systems.
+- Added the FarmPrototype player controller and world interactions for physical farm actions.
+- Retained the debug UI and existing farm processing flows.
+
+Milestone 8 — Save/load
+- Added versioned JSON save data at `Application.persistentDataPath/farmprototype_save.json`.
+- Save data covers currency; inventory quantities, capacity, and reservations; player position; land, trees, and timers; greenhouse, grinding, and Tablea batches; store balance; upgrades; worker settings and timer; and Kib-an encounter state.
+- Added Save, Load, and confirmed New Game controls with status messages to the FarmPrototype HUD.
+- Saves are validated and written through a temporary file before replacing the prior save. Invalid saves are preserved until the player confirms New Game.
+- Offline timer advancement is disabled.
+- Fixed and tested saving a Kib-an encounter while its prompt is open, before recovery choices exist.
+
+Latest follow-up — Manual Kib-an trigger
+- Added **Force Kib-an Spawn Now** under the Kib-an section of the F1 debug panel.
+- It bypasses the random spawn roll, uses the normal item-removal and return-reservation flow, and does not reset or otherwise change the regular countdown.
+- The control is available only while no encounter is active and is disabled when inventory is empty.
+- The trigger code path does not write to the countdown field. The scripts compiled successfully; the manual button interaction itself was not separately exercised in Play Mode.
+
+Key new Milestone 8 files
+- `Assets/Script/FarmPrototype/Core/FarmPrototypeSaveData.cs`
+- `Assets/Script/FarmPrototype/Core/FarmPrototypeSaveManager.cs`
+- `Assets/Script/FarmPrototype/UI/FarmPrototypeSaveLoadUI.cs`
+- `Assets/Script/FarmPrototype/Tests/FarmPrototypeMilestone8Tests.cs`
+
+Latest follow-up modified
+- `Assets/Script/FarmPrototype/Encounters/KibAnEncounterManager.cs`
+- `Assets/Script/FarmPrototype/UI/FarmPrototypeDebugUI.cs`
+
+Other FarmPrototype systems modified during Milestones 4–8 include InventoryManager, CurrencyManager, GameManager, farming and tree scripts, greenhouse and Tablea processing scripts, HonestyStoreManager, ProgressionManager, WorkerManager, and FarmPrototypePlayerController.
+
+Verification reported
+- Milestone 8 persistence suite passed: currency, resources, capacity, player position, land, tree stages and timers, processing batches and reservations, store balance, upgrades, workers, Kib-an encounter/recovery, corrupt or missing save handling, repeated saves, and confirmed New Game.
+- Milestones 1–7 regression suite passed for farming, greenhouse, bean grinding, manual and automatic Tablea, store transactions, upgrades/workers, Kib-an recovery, and retained debug UI.
+- A separate cross-session startup check confirmed that persistent JSON progress restored after restarting Play Mode.
+- FarmPrototype scene validation reported 0 issues, 0 missing scripts, and 0 broken prefabs.
+- The latest code changes compiled without errors. Earlier compile output showed two CS0252 warnings in Milestone 7 test code; the final console query returned no error or warning entries.
+- FarmPrototype was saved after Milestone 8 verification. The latest debug-button change is code-only and does not alter scene setup.
+- Unity was left out of Play Mode.
+
+Current limitation
+- The worker system exists, but no worker character model or worker GameObject was confirmed in the scene. The Farm Crate Obstacle is a separate scene object with a mesh and BoxCollider2D; it is not a worker model.
